@@ -4,23 +4,26 @@ const globalForGenAI = globalThis as unknown as { __careerLensGenAI?: GoogleGenA
 
 /**
  * Returns a unified @google/genai client singleton.
- * - Uses Express Mode API key if GOOGLE_API_KEY (or GEMINI_API_KEY) is set.
- * - Otherwise uses IAM / Application Default Credentials (recommended on Cloud Run).
+ * - On Cloud Run / GCP (when GCP_PROJECT_ID or GOOGLE_CLOUD_PROJECT is set),
+ *   always prefers IAM / Application Default Credentials (no API key needed!).
+ *   (Passing a Vertex/AI Studio API key overrides ADC and causes 401 on aiplatform.googleapis.com.)
+ * - Falls back to API key only for local non-ADC development.
  */
 export function getGenAIClient(): GoogleGenAI {
   if (!globalForGenAI.__careerLensGenAI) {
-    const apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_GENAI_API_KEY;
-    if (apiKey) {
+    const project = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT;
+    if (project) {
       globalForGenAI.__careerLensGenAI = new GoogleGenAI({
         enterprise: true,
-        apiKey,
-      });
-    } else {
-      globalForGenAI.__careerLensGenAI = new GoogleGenAI({
-        enterprise: true,
-        project: process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT,
+        project,
         location: process.env.GOOGLE_CLOUD_LOCATION || 'global',
       });
+    } else {
+      const apiKey =
+        process.env.GOOGLE_API_KEY ||
+        process.env.GEMINI_API_KEY ||
+        process.env.GOOGLE_GENAI_API_KEY;
+      globalForGenAI.__careerLensGenAI = new GoogleGenAI({ apiKey });
     }
   }
   return globalForGenAI.__careerLensGenAI;

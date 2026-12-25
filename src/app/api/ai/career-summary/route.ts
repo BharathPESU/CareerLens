@@ -1,27 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { generateText } from '@/ai/generate';
+import { AI_MODELS } from '@/ai/models';
 
-export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
 /**
  * AI Career Summary API
- * Generates intelligent career summaries using Gemini
+ * Uses unified @google/genai via Cloud Run IAM / ADC on devpilot-app.
  */
 export async function POST(req: NextRequest) {
   try {
-    const { updates, userProfile } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const updates = Array.isArray(body?.updates) ? body.updates : [];
+    const userProfile = body?.userProfile || null;
 
-    // Build context from updates
-    const updatesSummary = updates.map((u: any) => 
-      `- ${u.type}: ${u.title} (${u.source})`
-    ).join('\n');
+    if (updates.length === 0) {
+      return NextResponse.json({ error: 'At least one update is required' }, { status: 400 });
+    }
 
-    // Build user context
-    const userContext = userProfile ? `
-User Skills: ${userProfile.skills?.join(', ') || 'Not specified'}
-User Interests: ${userProfile.interests?.join(', ') || 'Not specified'}
-User Goals: ${userProfile.goals?.join(', ') || 'Not specified'}
-` : '';
+    const updatesSummary = updates
+      .slice(0, 20)
+      .map((u: { type?: string; title?: string; source?: string }) =>
+        `- ${u.type || 'update'}: ${u.title || 'Untitled'} (${u.source || 'CareerLens'})`
+      )
+      .join('\n');
+
+    const userContext = userProfile
+      ? `
+User Skills: ${Array.isArray(userProfile.skills) ? userProfile.skills.join(', ') : 'Not specified'}
+User Interests: ${Array.isArray(userProfile.interests) ? userProfile.interests.join(', ') : 'Not specified'}
+User Goals: ${Array.isArray(userProfile.goals) ? userProfile.goals.join(', ') : 'Not specified'}
+`
+      : '';
 
     const prompt = `You are an AI Career Intelligence Advisor. Analyze the following career updates and create a comprehensive summary.
 
@@ -39,35 +49,15 @@ Generate a JSON response with:
 
 Format as valid JSON only.`;
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GOOGLE_GENAI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{ text: prompt }]
-          }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 2048,
-          }
-        })
-      }
-    );
+    const text = await generateText(prompt, {
+      model: AI_MODELS.FAST,
+      temperature: 0.7,
+      maxOutputTokens: 2048,
+    });
 
-    if (!response.ok) {
-      throw new Error(`Gemini API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    
-    // Parse JSON from response
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
-      const summary = JSON.parse(jsonMatch[0]);
-      return NextResponse.json(summary);
+      return NextResponse.json(JSON.parse(jsonMatch[0]));
     }
 
     throw new Error('Failed to parse AI response');

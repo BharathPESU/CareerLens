@@ -160,12 +160,16 @@ export const FirebaseProvider = AuthProvider;
 
 export const useAuth = () => useContext(AuthContext);
 
+const GCP_DB_SENTINEL = { mode: 'gcp-firestore-api' } as const;
+
 export const useFirebase = () => {
   const { user, loading } = useContext(AuthContext);
   return {
     app: null,
     auth: { currentUser: user },
-    db: null,
+    // Non-null sentinel so legacy components checking `if (!user || !db) return;` proceed
+    // to call firestore-client-adapter (/api/data/[collection]) cleanly.
+    db: GCP_DB_SENTINEL,
     loading,
   };
 };

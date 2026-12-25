@@ -101,7 +101,10 @@ export function DynamicDashboard() {
   }, [profile?.name]);
 
   const loadProfile = async () => {
-    if (!user || !db) return;
+    if (!user || !db) {
+      setLoading(false);
+      return;
+    }
 
     try {
       setLoading(true);

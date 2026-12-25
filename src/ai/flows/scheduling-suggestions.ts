@@ -5,7 +5,7 @@
 
 'use server';
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import {
   SchedulingSuggestionInputSchema,
   SchedulingSuggestionOutputSchema,
@@ -119,14 +119,14 @@ const schedulingSuggestionsFlow = ai.defineFlow(
       .replace('{{category}}', input.category)
       .replace('{{duration}}', input.duration.toString())
       .replace('{{priority}}', input.priority)
-      .replace('{{currentDateTime}}', input.currentDateTime)
-      .replace('{{userTimeZone}}', input.userTimeZone)
+      .replace('{{currentDateTime}}', input.currentDateTime || new Date().toISOString())
+      .replace('{{userTimeZone}}', input.userTimeZone || 'UTC')
       .replace('{{userHabits}}', habitsText)
       .replace('{{freeSlots}}', slotsText)
       .replace('{{existingEvents}}', eventsText);
 
     const { output } = await ai.generate({
-      model: 'googleai/gemini-2.0-flash-exp',
+      model: 'gemini-3.5-flash-lite',
       prompt,
       output: {
         schema: SchedulingSuggestionOutputSchema,

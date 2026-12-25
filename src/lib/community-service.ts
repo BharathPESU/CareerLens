@@ -3,8 +3,8 @@
  * Powered by Amazon DynamoDB (Replaces Firebase Firestore)
  */
 
-import { putItem, scanItems, getItem, deleteItem, TABLES } from '@/lib/dynamodb';
-import { getStoredUser } from '@/lib/cognito-auth';
+import { putItem, scanItems, getItem, deleteItem, TABLES } from '@/lib/gcp/firestore-client-adapter';
+import { getStoredUser } from '@/lib/gcp/auth-provider';
 
 export interface Review {
   id: string;
@@ -158,14 +158,14 @@ export async function voteReview(
  */
 async function moderateContent(content: string): Promise<boolean> {
   try {
-    const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return true;
     }
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

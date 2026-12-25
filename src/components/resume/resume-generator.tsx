@@ -15,7 +15,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/use-auth';
 import { fetchProfile } from '@/lib/profile-service';
-import { useFirebase } from '@/lib/firebase-provider';
+import { useFirebase } from '@/lib/gcp/auth-provider';
 import { generateResumePDF, downloadResume, previewResume, RESUME_THEMES } from '@/lib/resume-pdf-generator';
 import { generateProfessionalSummary, type RewriteTone } from '@/ai/flows/rewrite-resume-section';
 import { ResumeData } from '@/lib/types';

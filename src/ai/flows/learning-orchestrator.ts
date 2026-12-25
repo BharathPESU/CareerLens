@@ -6,8 +6,8 @@
  * multiple learning aids like summaries, deep dives, mind maps, and quizzes.
  */
 
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { ai } from '@/ai/compat';
+import { z } from 'zod';
 import {
   LearningOrchestratorInputSchema,
   LearningOrchestratorOutputSchema,
@@ -23,7 +23,7 @@ const extractTextPrompt = ai.definePrompt({
   Organize the extracted text in a structured and readable format.
   
   PDF Document: {{media url=pdfDataUri}}`,
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'gemini-3.5-flash-lite',
 });
 
 // Define the main prompt that generates all the learning materials.
@@ -44,7 +44,7 @@ const learningContentPrompt = ai.definePrompt({
   {{{textContent}}}
   \`\`\`
   `,
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'gemini-3.5-flash-lite',
 });
 
 // Define the main orchestration flow.

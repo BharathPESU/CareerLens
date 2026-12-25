@@ -1,4 +1,4 @@
-import { getItem, putItem, TABLES } from './dynamodb';
+import { getItem, putItem, TABLES } from '@/lib/gcp/firestore-client-adapter';
 import type { EnhancedUserProfile } from './types';
 
 // Skill recommendation types
@@ -57,7 +57,7 @@ export async function generateSkillRecommendations(
 
   try {
     // Check if API key is available
-    const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    const apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
     if (apiKey) {
       // Call Gemini API for skill recommendations
       const recommendations = await callGeminiForSkills(userContext);
@@ -79,7 +79,7 @@ export async function generateSkillRecommendations(
  */
 async function callGeminiForSkills(userContext: any): Promise<SkillRecommendation[]> {
   // Note: You'll need to set up Gemini API key in environment variables
-  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+  const apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
   
   if (!apiKey) {
     console.warn('Gemini API key not configured');
@@ -122,7 +122,7 @@ Return ONLY the JSON array, no additional text.
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: {

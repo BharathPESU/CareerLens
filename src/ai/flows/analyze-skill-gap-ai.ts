@@ -4,7 +4,7 @@
  * Real-time intelligent skill matching with BigQuery market data
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import { z } from 'zod';
 import { getSkillsForRole, getTrendingSkills } from '@/lib/bigquery/service';
 
@@ -99,7 +99,7 @@ export async function analyzeSkillGapWithAI(
         // 2. Create intelligent Gemini AI prompt
         const prompt = ai.definePrompt({
             name: 'analyzeSkillGapPrompt',
-            model: 'googleai/gemini-2.0-flash-exp',
+            model: 'gemini-3.5-flash-lite',
             input: {
                 schema: z.object({
                     targetRole: z.string(),

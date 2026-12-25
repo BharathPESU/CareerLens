@@ -18,7 +18,7 @@
  *    NEXT_PUBLIC_GOOGLE_SEARCH_ENGINE_ID=your_engine_id
  */
 
-import { getItem, putItem, TABLES } from './dynamodb';
+import { getItem, putItem, TABLES } from '@/lib/gcp/firestore-client-adapter';
 
 // ===== INTERFACES =====
 

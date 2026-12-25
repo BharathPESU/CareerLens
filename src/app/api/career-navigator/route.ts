@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { generateText } from '@/ai/generate';
+import { AI_MODELS } from '@/ai/models';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+
 
 const CAREER_NAVIGATOR_PROMPT = `You are CareerLens AI — an expert career architect trained on global and Indian education pathways.
 
@@ -141,7 +142,7 @@ Output ONLY the JSON schema specified above. NO markdown, NO extra text.`;
     const fullPrompt = CAREER_NAVIGATOR_PROMPT + '\n\n' + userContext;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: {

@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { putItem, TABLES } from '@/lib/dynamodb';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { putItem, TABLES } from '@/lib/gcp/firestore-server-adapter';
+import { generateText } from '@/ai/generate';
+import { AI_MODELS } from '@/ai/models';
 
 // Initialize Gemini AI with API key (simpler than Vertex AI for development)
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+
 
 // Helper to fetch from Google Custom Search
 async function fetchGoogleCareerSearch(apiKey: string, searchEngineId: string, query: string) {
@@ -49,7 +50,7 @@ async function fetchNews(apiKey: string, query: string) {
 // Summarize with Gemini AI
 async function summarizeWithGemini(combinedData: any) {
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-pro' });
+    
     
     const prompt = `You are an expert career analyst analyzing REAL-TIME data from multiple sources including Google Search results, Reddit discussions, and news articles.
     
@@ -82,9 +83,7 @@ async function summarizeWithGemini(combinedData: any) {
       }
     }`;
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
+    const text = await generateText(prompt, { model: AI_MODELS.DEFAULT });
     
     if (!text) throw new Error("No response from Gemini AI");
 

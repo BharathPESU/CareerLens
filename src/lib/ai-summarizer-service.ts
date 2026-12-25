@@ -12,7 +12,7 @@
  * Uses: Gemini 2.5 Flash Lite (existing CareerLens AI setup)
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 
 // Import types from other services
 import type { RedditPost } from './reddit-api-service';

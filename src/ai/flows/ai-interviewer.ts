@@ -7,7 +7,7 @@
  * - generateFirstInterviewQuestion - A function that orchestrates the question generation.
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import {
   AiInterviewerInputSchema,
   AiInterviewerOutputSchema,
@@ -42,7 +42,7 @@ const prompt = ai.definePrompt({
 
     Return a single JSON object with the key "firstQuestion".
   `,
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'gemini-3.5-flash-lite',
 });
 
 const aiInterviewerFlow = ai.defineFlow(

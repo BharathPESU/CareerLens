@@ -3,7 +3,7 @@
  * for the career recommendations generation flow.
  */
 
-import {z} from 'genkit';
+import {z} from 'zod';
 
 export const GenerateCareerRecommendationsInputSchema = z.object({
   profile: z

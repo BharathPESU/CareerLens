@@ -24,7 +24,7 @@ import {
     Languages,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { User } from '@/lib/cognito-auth';
+import type { User } from '@/lib/gcp/auth-provider';
 import { Button } from './ui/button';
 
 const navItems = [

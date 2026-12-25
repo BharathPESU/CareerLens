@@ -7,7 +7,7 @@
  * - createPersonalizedRoadmap - A function that generates a personalized roadmap.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai} from '@/ai/compat';
 import {
   CreatePersonalizedRoadmapInputSchema,
   CreatePersonalizedRoadmapOutputSchema,
@@ -42,7 +42,7 @@ const prompt = ai.definePrompt({
   Format the output as a JSON object conforming to this schema:
   ${JSON.stringify(CreatePersonalizedRoadmapOutputSchema.describe(''))}
   `,
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'gemini-3.5-flash-lite',
 });
 
 const createPersonalizedRoadmapFlow = ai.defineFlow(

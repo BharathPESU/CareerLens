@@ -1,345 +1,177 @@
-/**
- * React Hook for Background Jobs
- * Manages job creation, tracking, and real-time updates
- */
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { io, Socket } from 'socket.io-client';
-import { JobStatusResponse, JobProgress, JobResult } from '@/lib/queue/config';
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3001';
-const POLL_INTERVAL = 5000; // Fallback polling every 5 seconds
+export interface JobProgress {
+  percent: number;
+  message: string;
+}
 
-// ================================
-// Types
-// ================================
+export interface BackgroundJob {
+  jobId: string;
+  status: 'queued' | 'processing' | 'completed' | 'failed' | 'cancelled' | string;
+  progress?: JobProgress;
+  result?: unknown;
+  error?: string | null;
+  createdAt?: string | number;
+}
 
 interface UseBackgroundJobOptions {
-    userId: string;
-    authToken?: string;
-    onProgress?: (jobId: string, progress: JobProgress) => void;
-    onComplete?: (jobId: string, result: JobResult) => void;
-    onError?: (jobId: string, error: string) => void;
+  userId?: string;
+  authToken?: string;
+  onProgress?: (jobId: string, progress: JobProgress) => void;
+  onComplete?: (jobId: string, result: unknown) => void;
+  onError?: (jobId: string, error: string) => void;
 }
 
-interface BackgroundJob {
-    jobId: string;
-    status: string;
-    progress?: JobProgress;
-    result?: JobResult;
-    createdAt: number;
-}
+const POLL_INTERVAL = 5000;
 
-// ================================
-// localStorage Helper
-// ================================
+/**
+ * Pure-GCP background job hook using Server-Sent Events (GET /api/jobs/[jobId]/stream)
+ * with automatic HTTP polling fallback. Zero Socket.IO, zero Redis, zero Firebase client SDK.
+ */
+export function useBackgroundJobs(options: UseBackgroundJobOptions = {}) {
+  const { onProgress, onComplete, onError } = options;
 
-const STORAGE_KEY = 'careerlens_active_jobs';
+  const [jobs, setJobs] = useState<Map<string, BackgroundJob>>(new Map());
+  const [connected, setConnected] = useState(false);
+  const sourcesRef = useRef<Map<string, EventSource>>(new Map());
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-function getActiveJobs(): string[] {
-    if (typeof window === 'undefined') return [];
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
-}
+  const upsertJob = useCallback(
+    (raw: Record<string, unknown>) => {
+      const jobId = String(raw.id || raw.jobId || '');
+      if (!jobId) return;
 
-function saveActiveJob(jobId: string): void {
-    if (typeof window === 'undefined') return;
-    const jobs = getActiveJobs();
-    if (!jobs.includes(jobId)) {
-        jobs.push(jobId);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
-    }
-}
+      const next: BackgroundJob = {
+        jobId,
+        status: String(raw.status || 'queued'),
+        progress: raw.progress as JobProgress | undefined,
+        result: raw.result,
+        error: typeof raw.error === 'string' ? raw.error : null,
+        createdAt: (raw.createdAt as string | number) || Date.now(),
+      };
 
-function removeActiveJob(jobId: string): void {
-    if (typeof window === 'undefined') return;
-    const jobs = getActiveJobs().filter((id) => id !== jobId);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
-}
+      setJobs((prev) => {
+        const copy = new Map(prev);
+        copy.set(jobId, next);
+        return copy;
+      });
 
-// ================================
-// Custom Hook
-// ================================
+      if (next.status === 'processing' && next.progress) {
+        onProgress?.(jobId, next.progress);
+      } else if (next.status === 'completed') {
+        onComplete?.(jobId, next.result);
+      } else if (next.status === 'failed' && next.error) {
+        onError?.(jobId, next.error);
+      }
+    },
+    [onProgress, onComplete, onError]
+  );
 
-export function useBackgroundJobs(options: UseBackgroundJobOptions) {
-    const { userId, authToken, onProgress, onComplete, onError } = options;
+  const subscribeToJob = useCallback(
+    (jobId: string) => {
+      if (typeof window === 'undefined' || sourcesRef.current.has(jobId)) return;
 
-    const [jobs, setJobs] = useState<Map<string, BackgroundJob>>(new Map());
-    const [connected, setConnected] = useState(false);
-    const socketRef = useRef<Socket | null>(null);
-    const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+      const es = new EventSource(`/api/jobs/${encodeURIComponent(jobId)}/stream`);
+      sourcesRef.current.set(jobId, es);
 
-    /**
-     * Initialize Socket.IO connection
-     */
-    const initializeSocket = useCallback(() => {
-        if (!authToken || socketRef.current) return;
-
-        const socket = io(SOCKET_URL, {
-            auth: { token: authToken },
-            transports: ['websocket', 'polling'],
-        });
-
-        socket.on('connect', () => {
-            console.log('✅ Socket.IO connected');
-            setConnected(true);
-
-            // Subscribe to all active jobs
-            const activeJobs = getActiveJobs();
-            activeJobs.forEach((jobId) => {
-                socket.emit('subscribe:job', jobId);
-            });
-        });
-
-        socket.on('disconnect', () => {
-            console.log('🔌 Socket.IO disconnected');
-            setConnected(false);
-        });
-
-        socket.on('job:update', (data: any) => {
-            console.log('📡 Job update received:', data);
-
-            const { jobId, event, progress, result, error } = data;
-
-            // Update job in state
-            setJobs((prev) => {
-                const updated = new Map(prev);
-                const job: BackgroundJob = updated.get(jobId) || {
-                    jobId,
-                    status: 'processing',
-                    createdAt: Date.now(),
-                };
-
-                if (event === 'progress' && progress) {
-                    job.progress = progress;
-                    job.status = 'processing';
-                    onProgress?.(jobId, progress);
-                } else if (event === 'job:completed' && result) {
-                    job.result = result;
-                    job.status = 'completed';
-                    onComplete?.(jobId, result);
-                    removeActiveJob(jobId);
-                } else if (event === 'job:failed') {
-                    job.status = 'failed';
-                    onError?.(jobId, error || 'Job failed');
-                    removeActiveJob(jobId);
-                }
-
-                updated.set(jobId, job);
-                return updated;
-            });
-        });
-
-        socket.on('job:status', (status: JobStatusResponse) => {
-            console.log('📊 Job status received:', status);
-
-            setJobs((prev) => {
-                const updated = new Map(prev);
-                updated.set(status.jobId, {
-                    jobId: status.jobId,
-                    status: status.status,
-                    progress: status.progress,
-                    result: status.result,
-                    createdAt: status.createdAt,
-                });
-                return updated;
-            });
-        });
-
-        socket.on('error', (error: any) => {
-            console.error('❌ Socket error:', error);
-        });
-
-        socketRef.current = socket;
-    }, [authToken, onProgress, onComplete, onError]);
-
-    /**
-     * Poll job status as fallback
-     */
-    const pollJobStatus = useCallback(async (jobId: string) => {
+      es.onopen = () => setConnected(true);
+      es.onmessage = (event) => {
         try {
-            const response = await fetch(`/api/jobs/${jobId}/status`, {
-                headers: {
-                    'x-user-id': userId,
-                },
-            });
-
-            if (!response.ok) return;
-
-            const status: JobStatusResponse = await response.json();
-
-            setJobs((prev) => {
-                const updated = new Map(prev);
-                updated.set(status.jobId, {
-                    jobId: status.jobId,
-                    status: status.status,
-                    progress: status.progress,
-                    result: status.result,
-                    createdAt: status.createdAt,
-                });
-
-                // Trigger callbacks
-                if (status.status === 'completed' && status.result) {
-                    onComplete?.(jobId, status.result);
-                    removeActiveJob(jobId);
-                } else if (status.status === 'failed') {
-                    onError?.(jobId, status.failedReason || 'Job failed');
-                    removeActiveJob(jobId);
-                } else if (status.status === 'processing' && status.progress) {
-                    onProgress?.(jobId, status.progress);
-                }
-
-                return updated;
-            });
-        } catch (error) {
-            console.error('Error polling job status:', error);
+          const data = JSON.parse(event.data);
+          upsertJob(data);
+          if (
+            data.status === 'completed' ||
+            data.status === 'failed' ||
+            data.status === 'cancelled'
+          ) {
+            es.close();
+            sourcesRef.current.delete(jobId);
+          }
+        } catch {
+          // ignore malformed event
         }
-    }, [userId, onProgress, onComplete, onError]);
+      };
+      es.onerror = () => {
+        setConnected(false);
+        es.close();
+        sourcesRef.current.delete(jobId);
+      };
+    },
+    [upsertJob]
+  );
 
-    /**
-     * Start polling for active jobs
-     */
-    const startPolling = useCallback(() => {
-        if (pollIntervalRef.current) return;
+  const createJob = useCallback(
+    async (payload: Record<string, unknown>): Promise<string | null> => {
+      const res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Failed to create background job');
+      }
+      const data = await res.json();
+      if (data.jobId) {
+        upsertJob({ id: data.jobId, status: data.status || 'queued' });
+        subscribeToJob(data.jobId);
+        return data.jobId;
+      }
+      return null;
+    },
+    [subscribeToJob, upsertJob]
+  );
 
-        pollIntervalRef.current = setInterval(() => {
-            const activeJobs = getActiveJobs();
-            activeJobs.forEach((jobId) => {
-                pollJobStatus(jobId);
+  const cancelJob = useCallback(
+    async (jobId: string) => {
+      const es = sourcesRef.current.get(jobId);
+      if (es) {
+        es.close();
+        sourcesRef.current.delete(jobId);
+      }
+      await fetch(`/api/jobs/${encodeURIComponent(jobId)}/cancel`, {
+        method: 'POST',
+      });
+      upsertJob({ id: jobId, status: 'cancelled' });
+    },
+    [upsertJob]
+  );
+
+  useEffect(() => {
+    const activeSources = sourcesRef.current;
+    // Polling fallback if SSE drops or is unavailable
+    pollRef.current = setInterval(async () => {
+      const activeIds = Array.from(jobs.values())
+        .filter((j) => j.status === 'queued' || j.status === 'processing')
+        .map((j) => j.jobId);
+      for (const jobId of activeIds) {
+        if (!activeSources.has(jobId)) {
+          try {
+            const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/status`, {
+              cache: 'no-store',
             });
-        }, POLL_INTERVAL);
-    }, [pollJobStatus]);
-
-    /**
-     * Stop polling
-     */
-    const stopPolling = useCallback(() => {
-        if (pollIntervalRef.current) {
-            clearInterval(pollIntervalRef.current);
-            pollIntervalRef.current = null;
+            if (res.ok) upsertJob(await res.json());
+          } catch {
+            // ignore transient polling failure
+          }
         }
-    }, []);
+      }
+    }, POLL_INTERVAL);
 
-    /**
-     * Create a new job
-     */
-    const createJob = useCallback(
-        async (jobData: any): Promise<string | null> => {
-            try {
-                const response = await fetch('/api/jobs', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-user-id': userId,
-                    },
-                    body: JSON.stringify(jobData),
-                });
-
-                if (!response.ok) {
-                    throw new Error('Failed to create job');
-                }
-
-                const result = await response.json();
-                const jobId = result.jobId;
-
-                // Save to localStorage
-                saveActiveJob(jobId);
-
-                // Subscribe via socket
-                if (socketRef.current?.connected) {
-                    socketRef.current.emit('subscribe:job', jobId);
-                }
-
-                // Add to state
-                setJobs((prev) => {
-                    const updated = new Map(prev);
-                    updated.set(jobId, {
-                        jobId,
-                        status: 'queued',
-                        createdAt: Date.now(),
-                    });
-                    return updated;
-                });
-
-                console.log('✅ Job created:', jobId);
-                return jobId;
-            } catch (error) {
-                console.error('❌ Error creating job:', error);
-                return null;
-            }
-        },
-        [userId]
-    );
-
-    /**
-     * Cancel a job
-     */
-    const cancelJob = useCallback(
-        async (jobId: string): Promise<boolean> => {
-            try {
-                const response = await fetch(`/api/jobs/${jobId}/cancel`, {
-                    method: 'POST',
-                    headers: {
-                        'x-user-id': userId,
-                    },
-                });
-
-                if (!response.ok) return false;
-
-                removeActiveJob(jobId);
-
-                setJobs((prev) => {
-                    const updated = new Map(prev);
-                    const job = updated.get(jobId);
-                    if (job) {
-                        job.status = 'cancelled';
-                        updated.set(jobId, job);
-                    }
-                    return updated;
-                });
-
-                return true;
-            } catch (error) {
-                console.error('Error cancelling job:', error);
-                return false;
-            }
-        },
-        [userId]
-    );
-
-    /**
-     * Initialize on mount
-     */
-    useEffect(() => {
-        // Initialize socket
-        initializeSocket();
-
-        // Load active jobs from localStorage
-        const activeJobs = getActiveJobs();
-        activeJobs.forEach((jobId) => {
-            pollJobStatus(jobId);
-        });
-
-        // Start polling if socket not connected
-        if (!connected) {
-            startPolling();
-        }
-
-        return () => {
-            stopPolling();
-            if (socketRef.current) {
-                socketRef.current.disconnect();
-                socketRef.current = null;
-            }
-        };
-    }, [initializeSocket, connected, startPolling, stopPolling, pollJobStatus]);
-
-    return {
-        jobs: Array.from(jobs.values()),
-        connected,
-        createJob,
-        cancelJob,
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+      activeSources.forEach((es) => es.close());
+      activeSources.clear();
     };
+  }, [jobs, upsertJob]);
+
+  return {
+    jobs: Array.from(jobs.values()),
+    connected,
+    createJob,
+    cancelJob,
+    subscribeToJob,
+  };
 }

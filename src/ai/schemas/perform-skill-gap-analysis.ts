@@ -3,7 +3,7 @@
  * for the skill gap analysis flow.
  */
 
-import { z } from 'genkit';
+import { z } from 'zod';
 
 export const SkillGapAnalysisInputSchema = z.object({
   userSkills: z

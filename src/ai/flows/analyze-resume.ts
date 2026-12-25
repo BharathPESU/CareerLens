@@ -4,7 +4,7 @@
  * Analyzes resumes for ATS compatibility, keyword optimization, and provides improvement suggestions
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import { z } from 'zod';
 import {
   ResumeAnalysisScores,
@@ -65,7 +65,7 @@ const AnalysisResponseSchema = z.object({
 // Define the prompt
 const analyzeResumePrompt = ai.definePrompt({
   name: 'analyzeResumePrompt',
-  model: 'googleai/gemini-2.0-flash-exp',
+  model: 'gemini-3.5-flash-lite',
   input: {
     schema: z.object({
       resumeText: z.string(),
@@ -227,7 +227,7 @@ export async function quickATSCheck(resumeText: string): Promise<{
 }> {
   const quickPrompt = ai.definePrompt({
     name: 'quickATSCheck',
-    model: 'googleai/gemini-2.0-flash-exp',
+    model: 'gemini-3.5-flash-lite',
     input: {
       schema: z.object({
         resumeText: z.string(),

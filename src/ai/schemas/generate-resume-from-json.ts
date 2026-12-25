@@ -3,7 +3,7 @@
  * for the resume generation flow.
  */
 
-import { z } from 'genkit';
+import { z } from 'zod';
 import { userProfileSchema } from '@/lib/types';
 
 // Input schema now includes manual overrides and an optional job description.

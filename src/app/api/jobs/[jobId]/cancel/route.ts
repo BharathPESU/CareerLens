@@ -1,59 +1,41 @@
-/**
- * POST /api/jobs/[jobId]/cancel
- * Cancel a job
- */
-
 import { NextRequest, NextResponse } from 'next/server';
-import { getJobManager } from '@/lib/queue/job-manager';
+import { getFirestore, COLLECTIONS } from '@/lib/gcp/firestore';
+import { getSessionUser } from '@/lib/gcp/auth-server';
+import { verifySameOriginCsrf } from '@/lib/gcp/oidc';
 
 export async function POST(
-    request: NextRequest,
-    { params }: { params: { jobId: string } }
+  request: NextRequest,
+  context: { params: Promise<{ jobId: string }> }
 ) {
-    try {
-        const { jobId } = params;
+  if (!verifySameOriginCsrf(request)) {
+    return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
+  }
 
-        // TODO: Implement authentication
-        const userId = request.headers.get('x-user-id') || 'user-123';
+  const user = await getSessionUser(request);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
-        const jobManager = getJobManager();
-        const cancelled = await jobManager.cancelJob(jobId, userId);
+  const { jobId } = await context.params;
+  const ref = getFirestore().collection(COLLECTIONS.JOBS).doc(jobId);
+  const snap = await ref.get();
+  if (!snap.exists) {
+    return NextResponse.json({ error: 'Job not found' }, { status: 404 });
+  }
 
-        if (!cancelled) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: 'Job cannot be cancelled (already completed or not found)',
-                },
-                { status: 400 }
-            );
-        }
+  const data = snap.data()!;
+  if (data.userId !== user.uid) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
 
-        console.log(`✅ Job cancelled: ${jobId}`);
+  await ref.set(
+    {
+      status: 'cancelled',
+      progress: { percent: data.progress?.percent || 0, message: 'Cancelled by user' },
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true }
+  );
 
-        return NextResponse.json({
-            success: true,
-            message: 'Job cancelled successfully',
-            jobId,
-        });
-    } catch (error) {
-        console.error('❌ Error cancelling job:', error);
-
-        // Check if it's an authorization error
-        if (error instanceof Error && error.message.includes('Unauthorized')) {
-            return NextResponse.json(
-                { error: 'Unauthorized', message: error.message },
-                { status: 403 }
-            );
-        }
-
-        return NextResponse.json(
-            {
-                success: false,
-                error: 'Failed to cancel job',
-                message: error instanceof Error ? error.message : 'Unknown error',
-            },
-            { status: 500 }
-        );
-    }
+  return NextResponse.json({ success: true, jobId, status: 'cancelled' });
 }

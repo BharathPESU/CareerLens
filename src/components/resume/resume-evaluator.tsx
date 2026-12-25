@@ -18,7 +18,7 @@ import { analyzeResume } from '@/ai/flows/analyze-resume';
 import { rewriteResumeSection, type RewriteTone } from '@/ai/flows/rewrite-resume-section';
 import { ResumeAnalysisResult, ResumeSuggestion } from '@/lib/types';
 import { logCareerActivity } from '@/lib/career-graph-service';
-import { useFirebase } from '@/lib/firebase-provider';
+import { useFirebase } from '@/lib/gcp/auth-provider';
 import { useAuth } from '@/hooks/use-auth';
 
 interface ResumeEvaluatorProps {

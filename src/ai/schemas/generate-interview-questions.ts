@@ -3,7 +3,7 @@
  * for the interview question generation flow.
  */
 
-import { z } from 'genkit';
+import { z } from 'zod';
 
 export const GenerateInterviewQuestionsInputSchema = z.object({
   careerRole: z.string().describe('The career role to generate interview questions for.'),

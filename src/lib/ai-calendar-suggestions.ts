@@ -3,7 +3,7 @@
  * Uses Gemini AI to generate intelligent event suggestions
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import { z } from 'zod';
 import type { CareerEvent } from './google-calendar-service';
 import type { EnhancedUserProfile } from './types';
@@ -84,7 +84,7 @@ Format as JSON matching this schema:
 }`;
 
     const result = await ai.generate({
-      model: 'gemini-2.5-flash-lite',
+      model: 'gemini-3.5-flash-lite',
       prompt,
       config: {
         temperature: 0.8,
@@ -140,7 +140,7 @@ Format as JSON:
 }`;
 
     const result = await ai.generate({
-      model: 'gemini-2.5-flash-lite',
+      model: 'gemini-3.5-flash-lite',
       prompt,
       config: {
         temperature: 0.7,

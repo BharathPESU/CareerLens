@@ -12,7 +12,7 @@
  * Integrates with BigQuery for market data enrichment
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import { z } from 'zod';
 import { getTrendingSkills, getSkillsForRole, getSalaryRange } from '@/lib/bigquery/service';
 
@@ -166,7 +166,7 @@ Provide a thorough analysis that will help professionals make informed career de
         console.log('🤖 Calling Gemini AI for career insights...');
 
         const result = await ai.generate({
-            model: 'gemini-2.0-flash-exp', // Fast and cost-effective
+            model: 'gemini-3.5-flash-lite', // Fast and cost-effective
             prompt,
             output: {
                 schema: careerInsightSchema,

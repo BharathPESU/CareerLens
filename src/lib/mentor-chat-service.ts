@@ -3,8 +3,8 @@
  * Handles mentor matching, chat messages, and mentorship bookings
  */
 
-import { putItem, scanItems, getItem, TABLES } from '@/lib/dynamodb';
-import { getStoredUser } from '@/lib/cognito-auth';
+import { putItem, scanItems, getItem, TABLES } from '@/lib/gcp/firestore-client-adapter';
+import { getStoredUser } from '@/lib/gcp/auth-provider';
 
 export interface Mentor {
   id: string;
@@ -193,7 +193,7 @@ export async function bookMentorshipSession(
  */
 export async function getChatSummary(messages: ChatMessage[]): Promise<string> {
   try {
-    const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
 
     if (!apiKey || messages.length === 0) {
       return 'No summary available';
@@ -206,7 +206,7 @@ export async function getChatSummary(messages: ChatMessage[]): Promise<string> {
     const prompt = `Summarize this mentorship chat conversation in 2-3 sentences. Focus on key topics discussed and action items:\n\n${chatText}`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

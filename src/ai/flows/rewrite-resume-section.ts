@@ -4,7 +4,7 @@
  * Rewrites resume content with different tones and styles
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import { z } from 'zod';
 
 export type RewriteTone = 'formal' | 'impact-driven' | 'creative' | 'academic';
@@ -23,7 +23,7 @@ const RewriteResponseSchema = z.object({
 
 const rewritePrompt = ai.definePrompt({
   name: 'rewriteResumeSection',
-  model: 'googleai/gemini-2.0-flash-exp',
+  model: 'gemini-3.5-flash-lite',
   input: {
     schema: z.object({
       text: z.string(),
@@ -151,7 +151,7 @@ export async function rewriteBulletPoints(
 ): Promise<string[]> {
   const bulletPrompt = ai.definePrompt({
     name: 'rewriteBulletPoints',
-    model: 'googleai/gemini-2.0-flash-exp',
+    model: 'gemini-3.5-flash-lite',
     input: {
       schema: z.object({
         bullets: z.array(z.string()),
@@ -217,7 +217,7 @@ export async function generateProfessionalSummary(
 ): Promise<string> {
   const summaryPrompt = ai.definePrompt({
     name: 'generateProfessionalSummary',
-    model: 'googleai/gemini-2.0-flash-exp',
+    model: 'gemini-3.5-flash-lite',
     input: {
       schema: z.object({
         role: z.string().optional(),
@@ -281,7 +281,7 @@ export async function optimizeForATS(
 }> {
   const atsPrompt = ai.definePrompt({
     name: 'optimizeForATS',
-    model: 'googleai/gemini-2.0-flash-exp',
+    model: 'gemini-3.5-flash-lite',
     input: {
       schema: z.object({
         text: z.string(),

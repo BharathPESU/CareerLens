@@ -44,7 +44,7 @@ export async function generateProjectRecommendations(
 
   try {
     // Check if API key is available
-    const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    const apiKey = (process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY);
     if (apiKey) {
       // Try to get AI-generated projects
       return await callGeminiForProjects(skills, goal, difficulty, count);
@@ -69,7 +69,7 @@ async function callGeminiForProjects(
   difficulty: string,
   count: number
 ): Promise<ProjectRecommendation[]> {
-  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+  const apiKey = (process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY);
 
   if (!apiKey) {
     console.warn('Gemini API key not configured');
@@ -128,7 +128,7 @@ Make projects:
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: {

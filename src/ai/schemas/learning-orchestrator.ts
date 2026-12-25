@@ -2,7 +2,7 @@
  * @fileOverview This file defines the Zod schemas and TypeScript types 
  * for the AI Learning Helper orchestrator flow.
  */
-import { z } from 'genkit';
+import { z } from 'zod';
 
 // Schema for the input of the main orchestrator flow.
 export const LearningOrchestratorInputSchema = z.object({

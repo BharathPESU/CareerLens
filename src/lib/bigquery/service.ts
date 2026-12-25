@@ -1,5 +1,5 @@
 import { BQ_CONFIG, isBigQueryConfigured } from './config';
-import { scanItems, TABLES } from '../dynamodb';
+import { scanItems, TABLES } from '@/lib/gcp/firestore-server-adapter';
 
 /**
  * BigQuery/DynamoDB Market Data Service for CareerLens Resume Builder

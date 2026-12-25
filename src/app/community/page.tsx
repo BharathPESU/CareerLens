@@ -162,7 +162,7 @@ export default function CommunityPage() {
   const getTopCollegesFromGemini = async (exam: string, rank: string, score: string) => {
     setLoadingColleges(true);
     try {
-      const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+      const apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
       
       if (!apiKey) {
         throw new Error('Gemini API key not configured');
@@ -183,7 +183,7 @@ export default function CommunityPage() {
       ["IIT Bombay", "RVCE Bangalore", "PESIT Bangalore", "BMS College of Engineering", "NIT Karnataka"]`;
 
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
         {
           method: 'POST',
           headers: {

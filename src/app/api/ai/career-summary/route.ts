@@ -40,7 +40,7 @@ Generate a JSON response with:
 Format as valid JSON only.`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${process.env.GOOGLE_GENAI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GOOGLE_GENAI_API_KEY}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

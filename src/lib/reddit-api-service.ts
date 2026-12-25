@@ -3,7 +3,7 @@
  * Fetches live reviews from Reddit using Reddit JSON API
  */
 
-import { putItem, scanItems, TABLES } from './dynamodb';
+import { putItem, scanItems, TABLES } from '@/lib/gcp/firestore-client-adapter';
 
 export interface RedditPost {
   id: string;

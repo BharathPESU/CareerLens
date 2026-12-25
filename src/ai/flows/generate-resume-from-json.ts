@@ -7,7 +7,7 @@
  * - generateResumeFromJson - A function that orchestrates the resume generation and ATS analysis.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai} from '@/ai/compat';
 import {
     GenerateResumeFromJsonInputSchema,
     GenerateResumeFromJsonOutputSchema,
@@ -24,7 +24,7 @@ const prompt = ai.definePrompt({
   name: 'generateResumeJsonPrompt',
   input: {schema: GenerateResumeFromJsonInputSchema},
   output: {schema: GenerateResumeFromJsonOutputSchema},
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'gemini-3.5-flash-lite',
   prompt: `You are an expert resume writer and ATS (Applicant Tracking System) optimizer. Your task is to create a professional, ATS-friendly resume.
 
   **Instructions:**

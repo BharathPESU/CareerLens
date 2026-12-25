@@ -5,7 +5,7 @@
  * - performSkillGapAnalysis - A function that analyzes the skill gap.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai} from '@/ai/compat';
 import {
   SkillGapAnalysisInputSchema,
   SkillGapAnalysisOutputSchema,
@@ -35,7 +35,7 @@ Given the user's skills and the target role requirements, identify the overlappi
 
 Output the overlapping skills, missing skills, and a suggested learning order in JSON format.
 `,
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'gemini-3.5-flash-lite',
 });
 
 const performSkillGapAnalysisFlow = ai.defineFlow(

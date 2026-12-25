@@ -2,7 +2,7 @@
  * @fileOverview This file defines the Zod schemas and TypeScript types 
  * for the AI Learning Helper feature. It is now the primary input schema.
  */
-import { z } from 'genkit';
+import { z } from 'zod';
 
 // This remains the input for the entire flow.
 export const LearningHelperInputSchema = z.object({

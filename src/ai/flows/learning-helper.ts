@@ -6,8 +6,8 @@
  * - processPdf - A function that takes a PDF and returns various learning aids.
  */
 
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { ai } from '@/ai/compat';
+import { z } from 'zod';
 import { 
     LearningHelperInputSchema, 
     type LearningHelperInput,

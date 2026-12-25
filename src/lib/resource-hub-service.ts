@@ -3,7 +3,7 @@
  * AI-powered course and certification recommendations
  */
 
-import { putItem, scanItems, TABLES } from './dynamodb';
+import { putItem, scanItems, TABLES } from '@/lib/gcp/firestore-client-adapter';
 import type { EnhancedUserProfile } from './types';
 
 export interface Resource {
@@ -33,7 +33,7 @@ export async function getAIResourceRecommendations(
   count: number = 5
 ): Promise<Resource[]> {
   try {
-    const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    const apiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       console.warn('Gemini API key not configured, using fallback recommendations');
@@ -81,7 +81,7 @@ Respond in JSON format:
 }`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -6,7 +6,7 @@
  * - generateInterviewQuestions - A function that generates interview questions with model answers.
  */
 
-import {ai} from '@/ai/genkit';
+import {ai} from '@/ai/compat';
 import {
   GenerateInterviewQuestionsInputSchema,
   GenerateInterviewQuestionsOutputSchema,
@@ -33,7 +33,7 @@ const prompt = ai.definePrompt({
 
   The response should be a JSON object containing an array of interview questions, each with a question, difficulty (easy, medium, or hard), and a model answer.
   `,
-  model: 'googleai/gemini-2.5-flash-lite',
+  model: 'gemini-3.5-flash-lite',
 });
 
 const generateInterviewQuestionsFlow = ai.defineFlow(

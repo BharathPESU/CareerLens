@@ -5,7 +5,7 @@
 
 'use server';
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import {
   NaturalLanguageInputSchema,
   ParsedEventDataSchema,
@@ -145,12 +145,12 @@ const naturalLanguageParserFlow = ai.defineFlow(
   },
   async (input) => {
     const prompt = systemPrompt
-      .replace('{{currentDateTime}}', input.currentDateTime)
-      .replace('{{userTimeZone}}', input.userTimeZone)
+      .replace('{{currentDateTime}}', input.currentDateTime || new Date().toISOString())
+      .replace('{{userTimeZone}}', input.userTimeZone || 'UTC')
       .replace('{{userInput}}', input.userInput);
 
     const { output } = await ai.generate({
-      model: 'googleai/gemini-2.0-flash-exp',
+      model: 'gemini-3.5-flash-lite',
       prompt,
       output: {
         schema: ParsedEventDataSchema,

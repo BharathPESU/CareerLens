@@ -1,6 +1,6 @@
 'use client';
 
-import { getItem, putItem, TABLES } from './dynamodb';
+import { getItem, putItem, TABLES } from '@/lib/gcp/firestore-client-adapter';
 import type { UserProfile } from './types';
 
 /**

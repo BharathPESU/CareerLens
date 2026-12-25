@@ -1,7 +1,8 @@
 import './globals.css';
+import Script from 'next/script';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from '@/components/ui/toaster';
-import { FirebaseProvider } from '@/lib/firebase-provider';
+import { AuthProvider } from '@/lib/gcp/auth-provider';
 import { GlobalBackgroundVideo } from '@/components/global-background-video';
 
 export default function RootLayout({
@@ -21,6 +22,8 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased bg-transparent" suppressHydrationWarning>
+        <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
+
         {/* Global Background Video - Fixed and Persistent Across All Routes */}
         <GlobalBackgroundVideo />
 
@@ -31,10 +34,10 @@ export default function RootLayout({
 
         {/* Main App Content - Rendered Above Video */}
         <div className="relative" style={{ zIndex: 10 }}>
-          <FirebaseProvider>
+          <AuthProvider>
             <AppLayout>{children}</AppLayout>
             <Toaster />
-          </FirebaseProvider>
+          </AuthProvider>
         </div>
       </body>
     </html>

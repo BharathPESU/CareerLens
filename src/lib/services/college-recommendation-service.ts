@@ -9,7 +9,7 @@ import type {
   CollegeRecommendation,
   ExamType 
 } from '@/lib/types/community';
-import { scanItems, TABLES } from '@/lib/dynamodb';
+import { scanItems, TABLES } from '@/lib/gcp/firestore-server-adapter';
 
 /**
  * Get college recommendations based on student preferences

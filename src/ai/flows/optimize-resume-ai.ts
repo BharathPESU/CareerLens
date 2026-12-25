@@ -4,7 +4,7 @@
  * Combines BigQuery job market data with Gemini AI for intelligent resume optimization
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '@/ai/compat';
 import { z } from 'zod';
 import { getResumeKeywords, getSkillsForRole } from '@/lib/bigquery/service';
 
@@ -88,7 +88,7 @@ export async function optimizeResumeWithAI(
         // 2. Create intelligent prompt for Gemini
         const prompt = ai.definePrompt({
             name: 'optimizeResumePrompt',
-            model: 'googleai/gemini-2.0-flash-exp',
+            model: 'gemini-3.5-flash-lite',
             input: {
                 schema: z.object({
                     resumeText: z.string(),

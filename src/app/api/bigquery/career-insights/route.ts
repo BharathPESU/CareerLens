@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
             },
             metadata: {
                 processingTime: `${processingTime}ms`,
-                model: 'gemini-2.0-flash-exp',
+                model: 'gemini-3.5-flash-lite',
                 timestamp: new Date().toISOString()
             }
         });

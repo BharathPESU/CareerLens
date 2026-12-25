@@ -3,7 +3,7 @@
  * Aggregates career intelligence from multiple sources
  */
 
-import { scanItems, putItem, TABLES } from '@/lib/dynamodb';
+import { scanItems, putItem, TABLES } from '@/lib/gcp/firestore-server-adapter';
 
 export interface CareerUpdate {
   id: string;

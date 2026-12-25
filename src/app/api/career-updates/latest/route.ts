@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { scanItems, getItem, TABLES } from '@/lib/dynamodb';
+import { scanItems, getItem, TABLES } from '@/lib/gcp/firestore-server-adapter';
 
 export async function GET(request: NextRequest) {
   try {

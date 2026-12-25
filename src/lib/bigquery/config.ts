@@ -1,34 +1,24 @@
-import { isDynamoConfigured, TABLES } from '../dynamodb';
+import { isFirestoreConfigured, COLLECTIONS } from '../gcp/firestore';
 
 /**
  * Market Data Configuration for CareerLens Resume Builder
- * 
- * Migrated from BigQuery to AWS DynamoDB (AWS Free Tier compliant).
- * Provides access to job market data, resume keywords, and career insights.
+ * Pure GCP: backed directly by Cloud Firestore (@google-cloud/firestore).
  */
-
-// Dataset and table names mapping to DynamoDB
 export const BQ_CONFIG = {
-    dataset: 'career_lens_data',
-    tables: {
-        jobMarketData: TABLES.MARKET_DATA,
-        resumeKeywords: 'resume_keywords',
-        careerInsights: 'career_insights',
-    },
+  dataset: 'firestore',
+  tables: {
+    jobMarketData: COLLECTIONS.JOB_MARKET_DATA,
+    resumeKeywords: COLLECTIONS.RESUME_KEYWORDS,
+    careerInsights: COLLECTIONS.CAREER_INSIGHTS,
+  },
 };
 
-/**
- * Get table name
- */
 export function getTableId(tableName: string): string {
-    return tableName;
+  return tableName;
 }
 
-/**
- * Check if data store is properly configured
- */
 export function isBigQueryConfigured(): boolean {
-    return isDynamoConfigured;
+  return isFirestoreConfigured;
 }
 
 export const bigQueryClient = null;

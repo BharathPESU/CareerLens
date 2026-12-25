@@ -5,7 +5,7 @@
  * Replaces Firestore document reads/writes
  */
 
-import { getItem, putItem, TABLES, isDynamoConfigured } from './dynamodb';
+import { getItem, putItem, TABLES, isDynamoConfigured } from '@/lib/gcp/firestore-client-adapter';
 import type {
   EnhancedUserProfile,
   Achievement,

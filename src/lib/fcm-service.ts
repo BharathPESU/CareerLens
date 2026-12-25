@@ -5,7 +5,7 @@
  */
 
 import type { CareerEvent } from './google-calendar-service';
-import { getStoredUser } from './cognito-auth';
+import { getStoredUser } from '@/lib/gcp/auth-provider';
 
 let isInitialized = false;
 

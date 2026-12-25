@@ -5,7 +5,7 @@
  * Replaces Firestore queries and document references
  */
 
-import { getItem, putItem, queryItems, TABLES } from './dynamodb';
+import { getItem, putItem, queryItems, TABLES } from '@/lib/gcp/firestore-client-adapter';
 import type {
   CareerActivity,
   SkillNode,

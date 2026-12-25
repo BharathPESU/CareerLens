@@ -4,7 +4,7 @@
  * for the AI Interviewer flow.
  */
 
-import { z } from 'genkit';
+import { z } from 'zod';
 
 export const AiInterviewerInputSchema = z.object({
   interviewType: z.enum(['technical', 'hr', 'mixed']).describe("The type of interview to be conducted."),

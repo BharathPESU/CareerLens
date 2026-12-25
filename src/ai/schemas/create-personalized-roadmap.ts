@@ -3,7 +3,7 @@
  * for the personalized roadmap creation flow.
  */
 
-import { z } from 'genkit';
+import { z } from 'zod';
 
 export const CreatePersonalizedRoadmapInputSchema = z.object({
   careerRecommendation: z

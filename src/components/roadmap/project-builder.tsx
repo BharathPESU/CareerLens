@@ -14,7 +14,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth';
-import { useFirebase } from '@/lib/firebase-provider';
+import { useFirebase } from '@/lib/gcp/auth-provider';
 import { fetchProfile } from '@/lib/profile-service';
 import { fetchCareerActivities } from '@/lib/career-graph-service';
 import { suggestProjects, generateProjectPlan, generateProjectReadme } from '@/ai/flows/dynamic-project-builder';

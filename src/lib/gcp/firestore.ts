@@ -6,6 +6,7 @@ export function getFirestore(): Firestore {
   if (!globalForFirestore.__careerLensFirestore) {
     globalForFirestore.__careerLensFirestore = new Firestore({
       projectId: process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || undefined,
+      databaseId: process.env.FIRESTORE_DATABASE_ID || 'careerlens-db',
       ignoreUndefinedProperties: true,
     });
   }

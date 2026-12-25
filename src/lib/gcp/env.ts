@@ -4,6 +4,7 @@ const ServerEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   GCP_PROJECT_ID: z.string().min(1),
   GCP_REGION: z.string().default('us-central1'),
+  FIRESTORE_DATABASE_ID: z.string().default('careerlens-db'),
   GOOGLE_CLOUD_LOCATION: z.string().default('global'),
   GOOGLE_GENAI_USE_ENTERPRISE: z.string().default('true'),
   GCS_BUCKET_NAME: z.string().min(1),

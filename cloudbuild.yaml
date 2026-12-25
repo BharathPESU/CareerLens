@@ -28,6 +28,7 @@ steps:
       - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$SHORT_SHA
       - --region=${_REGION}
       - --platform=managed
+      - --labels=app=careerlens
       - --allow-unauthenticated
 
 images:
